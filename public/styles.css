@@ -21,6 +21,21 @@ body {
   padding: 16px;
 }
 
+.login-wrap {
+  max-width: 440px;
+  margin: 36px auto;
+  padding: 16px;
+}
+
+input[type="password"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #999999;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #111111;
+}
+
 .topbar {
   display: flex;
   flex-wrap: wrap;
