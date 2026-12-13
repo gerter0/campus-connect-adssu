@@ -196,7 +196,11 @@
       raw = window.AndroidStore.loadData();
     }
     if (!raw) {
-      raw = localStorage.getItem(STORAGE_KEY) || '';
+      try {
+        raw = localStorage.getItem(STORAGE_KEY) || '';
+      } catch (e) {
+        raw = '';
+      }
     }
     if (!raw) {
       const seed = createSeedData();
