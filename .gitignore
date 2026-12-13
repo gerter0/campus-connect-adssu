@@ -1,5 +1,9 @@
 node_modules/
 android-app/build/
 android-app/debug.keystore
+vbnet-app/**/bin/
+vbnet-app/**/obj/
+vbnet-app/**/data/
+*.exe
 *.idsig
 *.tmp

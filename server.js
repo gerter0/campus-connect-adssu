@@ -60,6 +60,18 @@ function createServer(dataFile) {
           return sendJson(res, 200, { users: store.getUsers() });
         }
 
+        if (method === 'POST' && pathname === '/api/auth/login') {
+          const body = await readJsonBody(req);
+          const result = store.authenticate(body.identifier, body.password);
+          return sendJson(res, result.status || 200, result);
+        }
+
+        if (method === 'POST' && pathname === '/api/auth/register') {
+          const body = await readJsonBody(req);
+          const result = store.registerUser(body);
+          return sendJson(res, result.status || 201, result);
+        }
+
         const userMatch = pathname.match(/^\/api\/users\/([^/]+)$/);
         if (userMatch && method === 'GET') {
           const user = store.getUserById(decodeURIComponent(userMatch[1]));
