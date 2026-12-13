@@ -1,6 +1,6 @@
 const state = {
   users: [],
-  currentUserId: 'stu-2024-00142',
+  currentUserId: null,
   activeTab: 'events',
   events: [],
   notifications: [],
@@ -1087,8 +1087,90 @@ function openEventFormModal(existingEvent) {
   });
 }
 
-/* ---------------- INIT ---------------- */
+/* ---------------- AUTH & INIT ---------------- */
+function setAuthTab(mode) {
+  const isLogin = mode === 'login';
+  document.getElementById('authTabSignIn').classList.toggle('active', isLogin);
+  document.getElementById('authTabRegister').classList.toggle('active', !isLogin);
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+  document.getElementById('loginError').classList.add('hidden');
+}
+
+function showLoginError(msg) {
+  const errBox = document.getElementById('loginError');
+  errBox.textContent = msg;
+  errBox.classList.remove('hidden');
+}
+
+function showAuthView() {
+  state.currentUserId = null;
+  try { sessionStorage.removeItem('adssu_user_id'); } catch (e) {}
+  document.getElementById('appContainer').classList.add('hidden');
+  document.getElementById('loginLanding').classList.remove('hidden');
+}
+
+async function enterApp(userId) {
+  state.currentUserId = userId;
+  try { sessionStorage.setItem('adssu_user_id', userId); } catch (e) {}
+  await loadUsers();
+  document.getElementById('loginLanding').classList.add('hidden');
+  document.getElementById('appContainer').classList.remove('hidden');
+  setActiveTab('events');
+  await refreshAll();
+}
+
+async function performLogin(identifier, password) {
+  try {
+    document.getElementById('loginError').classList.add('hidden');
+    const res = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password })
+    });
+    await enterApp(res.user.id);
+  } catch (err) {
+    showLoginError(err.message);
+  }
+}
+
 async function init() {
+  document.getElementById('authTabSignIn').addEventListener('click', () => setAuthTab('login'));
+  document.getElementById('authTabRegister').addEventListener('click', () => setAuthTab('register'));
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await performLogin(
+      document.getElementById('loginIdentifier').value.trim(),
+      document.getElementById('loginPassword').value
+    );
+  });
+
+  document.getElementById('demoStudentBtn').addEventListener('click', () => performLogin('2024-00142', 'adssu123'));
+  document.getElementById('demoOrganizerBtn').addEventListener('click', () => performLogin('ORG-SSC-01', 'adssu123'));
+
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      document.getElementById('loginError').classList.add('hidden');
+      const res = await api('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          studentId: document.getElementById('regStudentId').value.trim(),
+          name: document.getElementById('regName').value.trim(),
+          email: document.getElementById('regEmail').value.trim(),
+          course: document.getElementById('regCourse').value.trim(),
+          yearLevel: document.getElementById('regYear').value.trim(),
+          password: document.getElementById('regPassword').value
+        })
+      });
+      await enterApp(res.user.id);
+    } catch (err) {
+      showLoginError(err.message);
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', showAuthView);
+
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
   });
@@ -1100,12 +1182,19 @@ async function init() {
 
   document.getElementById('accountSwitcher').addEventListener('change', async (e) => {
     state.currentUserId = e.target.value;
+    try { sessionStorage.setItem('adssu_user_id', state.currentUserId); } catch (err) {}
     await refreshAll();
     showSnackbar(`Switched account to ${getCurrentUser().name}`);
   });
 
   await loadUsers();
-  await refreshAll();
+  let savedId = null;
+  try { savedId = sessionStorage.getItem('adssu_user_id'); } catch (e) {}
+  if (savedId && state.users.some((u) => u.id === savedId)) {
+    await enterApp(savedId);
+  } else {
+    showAuthView();
+  }
 }
 
 init().catch((err) => {

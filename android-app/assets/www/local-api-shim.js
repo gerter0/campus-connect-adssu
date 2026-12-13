@@ -292,6 +292,45 @@
       return makeResponse(200, { users: data.users });
     }
 
+    if (method === 'POST' && pathname === '/api/auth/login') {
+      const key = String(body.identifier || '').trim().toLowerCase();
+      if (!key) return makeResponse(400, { error: 'Enter your Student ID or ADSSU Email' });
+      const user = data.users.find((u) => u.studentId.toLowerCase() === key || u.email.toLowerCase() === key);
+      if (!user) return makeResponse(404, { error: 'Account not found' });
+      const expected = user.password || 'adssu123';
+      if (String(body.password || '') !== expected) return makeResponse(401, { error: 'Incorrect password' });
+      return makeResponse(200, { user });
+    }
+
+    if (method === 'POST' && pathname === '/api/auth/register') {
+      if (!body.studentId || !body.name || !body.email || !body.password) {
+        return makeResponse(400, { error: 'Student ID, Name, Email, and Password are required' });
+      }
+      const sid = String(body.studentId).trim();
+      const mail = String(body.email).trim();
+      const exists = data.users.some((u) => u.studentId.toLowerCase() === sid.toLowerCase() || u.email.toLowerCase() === mail.toLowerCase());
+      if (exists) return makeResponse(409, { error: 'An account with that Student ID or Email already exists' });
+      const user = {
+        id: genId('stu'),
+        studentId: sid,
+        role: body.role === 'organizer' ? 'organizer' : 'student',
+        name: String(body.name).trim(),
+        email: mail,
+        password: String(body.password),
+        phone: '',
+        department: 'ADSSU',
+        course: body.course ? String(body.course).trim() : 'BS Information Technology',
+        yearLevel: body.yearLevel ? String(body.yearLevel).trim() : '1st Year',
+        bio: '',
+        interests: ['Tech', 'Academic'],
+        preferences: { reminderLead: '24h', pushAlerts: true, emailDigest: true, scheduleChangeAlerts: true }
+      };
+      data.users.push(user);
+      addLog(data, user.id, null, 'Account Created', 'profile_updated', 'Registered new Campus Connect account');
+      saveStore(data);
+      return makeResponse(201, { user });
+    }
+
     const userMatch = pathname.match(/^\/api\/users\/([^/]+)$/);
     if (userMatch && method === 'PUT') {
       const uid = decodeURIComponent(userMatch[1]);
