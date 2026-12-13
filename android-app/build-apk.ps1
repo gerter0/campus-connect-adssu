@@ -51,12 +51,11 @@ Write-Host "Compiling Android resources with aapt2..."
 & "$BuildTools\aapt2.exe" compile --dir "$AppDir\res" -o "$BuildOut\res.zip"
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
 
-# 6. Link resources + manifest + assets
+# 6. Link resources + manifest (assets are added explicitly with forward slashes below)
 & "$BuildTools\aapt2.exe" link `
   -o "$BuildOut\unaligned.apk" `
   -I $AndroidJar `
   --manifest "$AppDir\AndroidManifest.xml" `
-  -A "$AppDir\assets" `
   --java "$BuildOut\gen" `
   --auto-add-overlay `
   "$BuildOut\res.zip"
@@ -77,12 +76,17 @@ $ClassFiles = Get-ChildItem "$BuildOut\classes" -Recurse -Filter "*.class" | For
 & "$BuildTools\d8.bat" --lib $AndroidJar --min-api 21 --output "$BuildOut\dex" $ClassFiles
 if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
-# 9. Add classes.dex to unaligned APK
+# 9. Add classes.dex and assets/* with forward slashes to unaligned APK
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open("$BuildOut\unaligned.apk", [System.IO.Compression.ZipArchiveMode]::Update)
 try {
   [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$BuildOut\dex\classes.dex", "classes.dex") | Out-Null
+  $AssetsDir = "$AppDir\assets"
+  Get-ChildItem $AssetsDir -File -Recurse | ForEach-Object {
+    $rel = $_.FullName.Substring($AssetsDir.Length + 1).Replace('\', '/')
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, "assets/$rel") | Out-Null
+  }
 } finally {
   $zip.Dispose()
 }
