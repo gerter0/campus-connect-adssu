@@ -33,6 +33,29 @@ async function runTests() {
     assert.strictEqual(usersRes.status, 200);
     assert.ok(usersRes.data.users.length >= 3);
 
+    // 1b. Auth login & register
+    const loginOk = await request(baseUrl, 'POST', '/api/auth/login', {
+      identifier: '2024-00142',
+      password: 'adssu123'
+    });
+    assert.strictEqual(loginOk.status, 200);
+    assert.strictEqual(loginOk.data.user.id, 'stu-2024-00142');
+
+    const loginBad = await request(baseUrl, 'POST', '/api/auth/login', {
+      identifier: '2024-00142',
+      password: 'wrong'
+    });
+    assert.strictEqual(loginBad.status, 401);
+
+    const regOk = await request(baseUrl, 'POST', '/api/auth/register', {
+      studentId: '2024-00888',
+      name: 'New Student',
+      email: 'new.student@adssu.edu.ph',
+      password: 'secret'
+    });
+    assert.strictEqual(regOk.status, 201);
+    assert.strictEqual(regOk.data.user.studentId, '2024-00888');
+
     // 2. Event Listings & Scheduling (Create + Update + Filter)
     const startTime = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
     const endTime = new Date(Date.now() + 5 * 3600 * 1000).toISOString();
