@@ -1,0 +1,11 @@
+{
+  "name": "campus-connect-adssu",
+  "version": "1.0.0",
+  "description": "Campus Connect: A Student Event and Participation Management System for ADSSU",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/api.test.js"
+  },
+  "license": "MIT"
+}
