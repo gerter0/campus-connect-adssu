@@ -1,18 +1,29 @@
 $ErrorActionPreference = "Stop"
 
 $AppDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ToolchainDir = "C:\Users\Entero\.gemini\antigravity\scratch\android-toolchain"
-$SdkDir = "$ToolchainDir\sdk"
+$ToolchainDir = "$env:USERPROFILE\.gemini\antigravity\scratch\android-toolchain"
+$SdkDir = if ($env:ANDROID_HOME -and (Test-Path $env:ANDROID_HOME)) {
+  $env:ANDROID_HOME
+} elseif (Test-Path "$env:LOCALAPPDATA\Android\Sdk") {
+  "$env:LOCALAPPDATA\Android\Sdk"
+} else {
+  "$ToolchainDir\sdk"
+}
 $BuildOut = "$AppDir\build"
 $DistDir = Split-Path -Parent $AppDir
 $OutApk = "$DistDir\campus-connect-adssu.apk"
 
-# 1. Extract JDK 17 if needed
-$JdkDir = Get-ChildItem $ToolchainDir -Directory -Filter "jdk-*" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-if (-not $JdkDir) {
-  Write-Host "Extracting JDK 17..."
-  Expand-Archive -Path "$ToolchainDir\jdk17.zip" -DestinationPath $ToolchainDir -Force
-  $JdkDir = Get-ChildItem $ToolchainDir -Directory -Filter "jdk-*" | Select-Object -First 1 -ExpandProperty FullName
+# 1. Use system JDK 17 if available, otherwise extract portable JDK 17
+$JavaCmd = Get-Command java -ErrorAction SilentlyContinue
+if ($JavaCmd) {
+  $JdkDir = Split-Path -Parent (Split-Path -Parent $JavaCmd.Source)
+} else {
+  $JdkDir = Get-ChildItem $ToolchainDir -Directory -Filter "jdk-*" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+  if (-not $JdkDir) {
+    Write-Host "Extracting JDK 17..."
+    Expand-Archive -Path "$ToolchainDir\jdk17.zip" -DestinationPath $ToolchainDir -Force
+    $JdkDir = Get-ChildItem $ToolchainDir -Directory -Filter "jdk-*" | Select-Object -First 1 -ExpandProperty FullName
+  }
 }
 $env:JAVA_HOME = $JdkDir
 $env:PATH = "$JdkDir\bin;$env:PATH"
