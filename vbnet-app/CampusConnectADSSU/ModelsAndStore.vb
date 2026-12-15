@@ -158,6 +158,10 @@ Imports System.Web.Script.Serialization
             Return DateTime.Now.ToString("o")
         End Function
 
+        Public Sub Reload()
+            EnsureLoaded()
+        End Sub
+
         Private Sub EnsureLoaded()
             Dim dir As String = Path.GetDirectoryName(_dataFile)
             If Not String.IsNullOrEmpty(dir) AndAlso Not Directory.Exists(dir) Then

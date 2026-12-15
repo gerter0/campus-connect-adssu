@@ -132,6 +132,8 @@ Imports System.Windows.Forms
             _tabs = New TabControl With {
                 .Dock = DockStyle.Fill
             }
+            AddHandler _tabs.SelectedIndexChanged, Sub(s, e) RefreshAll()
+            AddHandler Me.Activated, Sub(s, e) RefreshAll()
 
             Dim tabEvents As New TabPage("Events") With {.BackColor = Color.White, .Padding = New Padding(10)}
             Dim tabAttendance As New TabPage("Attendance") With {.BackColor = Color.White, .Padding = New Padding(10)}
@@ -729,6 +731,9 @@ Imports System.Windows.Forms
         End Sub
 
         Private Sub RefreshAll()
+            _store.Reload()
+            Dim latestUser = _store.GetUserById(_currentUser.Id)
+            If latestUser IsNot Nothing Then _currentUser = latestUser
             _lblHeaderUser.Text = String.Format("{0} ({1} | {2})", _currentUser.Name, _currentUser.StudentId, _currentUser.Role.ToUpperInvariant())
             LoadEventsList()
             LoadAttendanceTab()

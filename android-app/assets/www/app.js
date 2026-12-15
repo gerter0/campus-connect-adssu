@@ -177,6 +177,9 @@ function setActiveTab(tabName) {
     btn.classList.toggle('active', btn.dataset.tab === tabName);
   });
   renderActiveTab();
+  if (state.currentUserId) {
+    refreshAll().catch(() => {});
+  }
 }
 
 function renderActiveTab() {
@@ -1231,6 +1234,9 @@ async function init() {
   });
 
   document.getElementById('logoutBtn').addEventListener('click', showAuthView);
+  window.addEventListener('focus', () => {
+    if (state.currentUserId) refreshAll().catch(() => {});
+  });
 
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
