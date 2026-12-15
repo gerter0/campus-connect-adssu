@@ -40,8 +40,6 @@ Imports System.Windows.Forms
         Private _grpOrgRoster As GroupBox
         Private _cmbOrgEvent As ComboBox
         Private _cmbJoinedStudent As ComboBox
-        Private _cmbAttStatus As ComboBox
-        Private _btnUpdateAtt As Button
         Private _btnMarkPresent As Button
         Private _btnMarkLate As Button
         Private _btnMarkAbsent As Button
@@ -399,16 +397,11 @@ Imports System.Windows.Forms
             _lblRosterStats = New Label With {.Text = "", .Location = New Point(475, 24), .AutoSize = True}
 
             Dim lblWalkIn As New Label With {.Text = "Joined Student:", .Location = New Point(14, 58), .AutoSize = True}
-            _cmbJoinedStudent = New ComboBox With {.Location = New Point(112, 55), .Size = New Size(235, 26), .DropDownStyle = ComboBoxStyle.DropDownList}
-            _cmbAttStatus = New ComboBox With {.Location = New Point(355, 55), .Size = New Size(95, 26), .DropDownStyle = ComboBoxStyle.DropDownList}
-            _cmbAttStatus.Items.AddRange(New Object() {"present", "late", "absent"})
-            _cmbAttStatus.SelectedIndex = 0
-            _btnUpdateAtt = New Button With {.Text = "Update Status", .Location = New Point(458, 54), .Size = New Size(110, 28)}
-            AddHandler _btnUpdateAtt.Click, AddressOf OnOrgWalkInCheckIn
+            _cmbJoinedStudent = New ComboBox With {.Location = New Point(112, 55), .Size = New Size(280, 26), .DropDownStyle = ComboBoxStyle.DropDownList}
 
-            _btnMarkPresent = New Button With {.Text = "Mark Present", .Location = New Point(576, 54), .Size = New Size(100, 28)}
-            _btnMarkLate = New Button With {.Text = "Mark Late", .Location = New Point(682, 54), .Size = New Size(88, 28)}
-            _btnMarkAbsent = New Button With {.Text = "Mark Absent", .Location = New Point(776, 54), .Size = New Size(96, 28)}
+            _btnMarkPresent = New Button With {.Text = "Mark Present", .Location = New Point(402, 54), .Size = New Size(105, 28)}
+            _btnMarkLate = New Button With {.Text = "Mark Late", .Location = New Point(515, 54), .Size = New Size(95, 28)}
+            _btnMarkAbsent = New Button With {.Text = "Mark Absent", .Location = New Point(618, 54), .Size = New Size(100, 28)}
             AddHandler _btnMarkPresent.Click, Sub(s, e) MarkSelectedRosterStatus("present")
             AddHandler _btnMarkLate.Click, Sub(s, e) MarkSelectedRosterStatus("late")
             AddHandler _btnMarkAbsent.Click, Sub(s, e) MarkSelectedRosterStatus("absent")
@@ -428,7 +421,7 @@ Imports System.Windows.Forms
             _lvRoster.Columns.Add("Attendance", 120)
             _lvRoster.Columns.Add("Method", 140)
 
-            _grpOrgRoster.Controls.AddRange(New Control() {lblOrgEvt, _cmbOrgEvent, _lblRosterStats, lblWalkIn, _cmbJoinedStudent, _cmbAttStatus, _btnUpdateAtt, _btnMarkPresent, _btnMarkLate, _btnMarkAbsent, _lvRoster})
+            _grpOrgRoster.Controls.AddRange(New Control() {lblOrgEvt, _cmbOrgEvent, _lblRosterStats, lblWalkIn, _cmbJoinedStudent, _btnMarkPresent, _btnMarkLate, _btnMarkAbsent, _lvRoster})
 
             tab.Controls.Add(_lvMyRegistrations)
             tab.Controls.Add(_grpOrgRoster)
@@ -505,30 +498,9 @@ Imports System.Windows.Forms
             End If
             Dim canMark As Boolean = (roster.Count > 0 AndAlso evt.Status <> "cancelled")
             _cmbJoinedStudent.Enabled = canMark
-            _cmbAttStatus.Enabled = canMark
-            _btnUpdateAtt.Enabled = canMark
             _btnMarkPresent.Enabled = canMark
             _btnMarkLate.Enabled = canMark
             _btnMarkAbsent.Enabled = canMark
-        End Sub
-
-        Private Sub OnOrgWalkInCheckIn(sender As Object, e As EventArgs)
-            If _cmbOrgEvent.SelectedItem Is Nothing Then Return
-            If _cmbJoinedStudent.SelectedItem Is Nothing Then
-                MessageBox.Show("No joined students in this event yet.", "Attendance", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                Return
-            End If
-            Dim evt = DirectCast(_cmbOrgEvent.SelectedItem, EventItem)
-            Dim entry As String = _cmbJoinedStudent.SelectedItem.ToString()
-            Dim studentId As String = entry.Split(New String() {" | "}, StringSplitOptions.None)(0).Trim()
-            Dim status As String = If(_cmbAttStatus.SelectedItem IsNot Nothing, _cmbAttStatus.SelectedItem.ToString(), "present")
-            Try
-                _store.RecordAttendance(evt.Id, studentId, status, "Manual Roster", _currentUser.Id)
-                SetStatus("Marked " & studentId & " as " & status.ToUpperInvariant() & ".")
-                RefreshAll()
-            Catch ex As Exception
-                MessageBox.Show(ex.Message, "Attendance Update Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-            End Try
         End Sub
 
         Private Sub MarkSelectedRosterStatus(status As String)
