@@ -79,7 +79,8 @@ Imports System.Windows.Forms
         End Function
 
         Private Sub InitializeLayout()
-            Me.Text = "Campus Connect - ADSSU"
+            Dim panelLabel As String = If(IsOrganizer(), "Admin Panel", "Student Panel")
+            Me.Text = "Campus Connect - ADSSU (" & panelLabel & ")"
             Me.Size = New Size(980, 680)
             Me.MinimumSize = New Size(860, 580)
             Me.StartPosition = FormStartPosition.CenterScreen
@@ -94,7 +95,7 @@ Imports System.Windows.Forms
                 .Padding = New Padding(14, 8, 14, 8)
             }
             Dim lblApp As New Label With {
-                .Text = "Campus Connect - ADSSU",
+                .Text = "Campus Connect - ADSSU (" & panelLabel & ")",
                 .Font = New Font("Segoe UI", 12.5F, FontStyle.Bold),
                 .Location = New Point(14, 6),
                 .AutoSize = True
@@ -377,16 +378,6 @@ Imports System.Windows.Forms
 
         ' ---------------- ATTENDANCE TAB ----------------
         Private Sub BuildAttendanceTab(tab As TabPage)
-            ' Student Check-In Group
-            _grpStudentCheckIn = New GroupBox With {.Text = "Student Quick Check-In (Code)", .Dock = DockStyle.Top, .Height = 105}
-            Dim lblEvt As New Label With {.Text = "Registered Event:", .Location = New Point(14, 24), .AutoSize = True}
-            _cmbCheckInEvent = New ComboBox With {.Location = New Point(14, 46), .Size = New Size(360, 26), .DropDownStyle = ComboBoxStyle.DropDownList}
-            Dim lblCode As New Label With {.Text = "Check-In Code (e.g. ADSSU-TECH26):", .Location = New Point(390, 24), .AutoSize = True}
-            _txtCheckInCode = New TextBox With {.Location = New Point(390, 46), .Size = New Size(200, 26)}
-            Dim btnSelfCheckIn As New Button With {.Text = "Record My Attendance", .Location = New Point(606, 45), .Size = New Size(165, 28), .BackColor = Color.FromArgb(34, 34, 34), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
-            AddHandler btnSelfCheckIn.Click, AddressOf OnStudentSelfCheckIn
-            _grpStudentCheckIn.Controls.AddRange(New Control() {lblEvt, _cmbCheckInEvent, lblCode, _txtCheckInCode, btnSelfCheckIn})
-
             _lvMyRegistrations = New ListView With {.Dock = DockStyle.Fill, .View = View.Details, .FullRowSelect = True, .GridLines = True}
             _lvMyRegistrations.Columns.Add("Registered Event", 320)
             _lvMyRegistrations.Columns.Add("Status", 100)
@@ -430,13 +421,11 @@ Imports System.Windows.Forms
             _grpOrgRoster.Controls.AddRange(New Control() {lblOrgEvt, _cmbOrgEvent, _lblRosterStats, lblWalkIn, _txtWalkInId, btnCheckInId, btnMarkPresent, btnMarkLate, btnMarkAbsent, _lvRoster})
 
             tab.Controls.Add(_lvMyRegistrations)
-            tab.Controls.Add(_grpStudentCheckIn)
             tab.Controls.Add(_grpOrgRoster)
         End Sub
 
         Private Sub LoadAttendanceTab()
             Dim org As Boolean = IsOrganizer()
-            _grpStudentCheckIn.Visible = Not org
             _lvMyRegistrations.Visible = Not org
             _grpOrgRoster.Visible = org
 
@@ -455,11 +444,9 @@ Imports System.Windows.Forms
                 End If
                 LoadOrganizerRoster()
             Else
-                _cmbCheckInEvent.Items.Clear()
                 _lvMyRegistrations.Items.Clear()
                 For Each evt In _store.ListEvents()
                     If _store.IsUserRegistered(evt.Id, _currentUser.Id) Then
-                        _cmbCheckInEvent.Items.Add(evt)
                         Dim att As String = _store.GetUserAttendanceStatus(evt.Id, _currentUser.Id)
                         Dim row As New ListViewItem(evt.Title)
                         row.SubItems.Add(evt.Status.ToUpperInvariant())
@@ -468,24 +455,7 @@ Imports System.Windows.Forms
                         _lvMyRegistrations.Items.Add(row)
                     End If
                 Next
-                If _cmbCheckInEvent.Items.Count > 0 Then _cmbCheckInEvent.SelectedIndex = 0
             End If
-        End Sub
-
-        Private Sub OnStudentSelfCheckIn(sender As Object, e As EventArgs)
-            If _cmbCheckInEvent.SelectedItem Is Nothing Then
-                MessageBox.Show("Join an event first before checking in.", "Campus Connect", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                Return
-            End If
-            Dim evt = DirectCast(_cmbCheckInEvent.SelectedItem, EventItem)
-            Try
-                _store.RecordAttendance(evt.Id, _currentUser.Id, "present", "QR/Code", _currentUser.Id, _txtCheckInCode.Text)
-                _txtCheckInCode.Text = ""
-                SetStatus("Attendance recorded as Present for " & evt.Title)
-                RefreshAll()
-            Catch ex As Exception
-                MessageBox.Show(ex.Message, "Check-In Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-            End Try
         End Sub
 
         Private Sub LoadOrganizerRoster()
@@ -570,13 +540,26 @@ Imports System.Windows.Forms
         Private Sub LoadHistoryTab()
             Dim filter As String = If(_cmbHistFilter.SelectedItem IsNot Nothing, _cmbHistFilter.SelectedItem.ToString(), "all")
             Dim h = _store.GetHistory(_currentUser.Id, filter)
-            _lblHistStats.Text = String.Format("Active Registrations: {0}   |   Events Attended: {1}   |   Attendance Rate: {2}%   |   Past Events: {3}",
-                                               h.TotalJoined, h.AttendedCount, h.AttendanceRate, h.PastEventsCount)
-
             _lvPastEvents.Items.Clear()
-            For Each line In h.PastEvents
-                _lvPastEvents.Items.Add(New ListViewItem(line))
-            Next
+
+            If IsOrganizer() Then
+                Dim allEvents = _store.ListEvents()
+                Dim totalReg As Integer = allEvents.Sum(Function(ev) _store.GetEventRoster(ev.Id).Count)
+                Dim activeEv As Integer = allEvents.Where(Function(ev) ev.Status = "upcoming" OrElse ev.Status = "ongoing").Count()
+                Dim completedEv As Integer = allEvents.Where(Function(ev) ev.Status = "completed").Count()
+                _lblHistStats.Text = String.Format("Events Created: {0}   |   Total Registrations: {1}   |   Upcoming/Ongoing: {2}   |   Completed: {3}",
+                                                   allEvents.Count, totalReg, activeEv, completedEv)
+                For Each ev In allEvents
+                    Dim regCount = _store.GetEventRoster(ev.Id).Count
+                    _lvPastEvents.Items.Add(New ListViewItem(String.Format("{0} | {1} | {2}/{3} registered", ev.Title, ev.Status.ToUpperInvariant(), regCount, ev.Capacity)))
+                Next
+            Else
+                _lblHistStats.Text = String.Format("Active Registrations: {0}   |   Events Attended: {1}   |   Attendance Rate: {2}%   |   Past Events: {3}",
+                                                   h.TotalJoined, h.AttendedCount, h.AttendanceRate, h.PastEventsCount)
+                For Each line In h.PastEvents
+                    _lvPastEvents.Items.Add(New ListViewItem(line))
+                Next
+            End If
 
             _lvHistoryLogs.Items.Clear()
             For Each log In h.Logs

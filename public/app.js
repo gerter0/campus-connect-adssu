@@ -1116,8 +1116,6 @@ function openEventFormModal(existingEvent) {
 /* ---------------- AUTH & INIT ---------------- */
 function setAuthTab(mode) {
   const isLogin = mode === 'login';
-  document.getElementById('authTabSignIn').classList.toggle('active', isLogin);
-  document.getElementById('authTabRegister').classList.toggle('active', !isLogin);
   document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
   document.getElementById('registerForm').classList.toggle('hidden', isLogin);
   document.getElementById('loginError').classList.add('hidden');
@@ -1159,7 +1157,13 @@ function setAuthPortal(portal) {
   adminBtn.classList.toggle('active', authPortal === 'admin');
   document.getElementById('loginError').classList.add('hidden');
 
+  const regLinkWrap = document.getElementById('studentRegisterLinkWrap');
+  if (regLinkWrap) {
+    regLinkWrap.classList.toggle('hidden', authPortal === 'admin');
+  }
+
   if (authPortal === 'admin') {
+    setAuthTab('login');
     idLabel.textContent = 'Organizer ID or ADSSU Email';
     idInput.placeholder = 'e.g. ORG-SSC-01';
   } else {
@@ -1192,6 +1196,10 @@ async function performLogin(identifier, password) {
 async function init() {
   document.getElementById('portalStudentBtn').addEventListener('click', () => setAuthPortal('student'));
   document.getElementById('portalAdminBtn').addEventListener('click', () => setAuthPortal('admin'));
+  const showRegBtn = document.getElementById('showRegisterBtn');
+  if (showRegBtn) showRegBtn.addEventListener('click', () => setAuthTab('register'));
+  const backSignInBtn = document.getElementById('backToSignInBtn');
+  if (backSignInBtn) backSignInBtn.addEventListener('click', () => setAuthTab('login'));
 
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
