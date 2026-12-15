@@ -182,6 +182,7 @@ Imports System.Windows.Forms
                 .Height = 250,
                 .View = View.Details,
                 .FullRowSelect = True,
+                .HideSelection = False,
                 .GridLines = True
             }
             _lvEvents.Columns.Add("Title", 260)
@@ -195,9 +196,7 @@ Imports System.Windows.Forms
 
             Dim detailPanel As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 8, 0, 0)}
             _txtEventDetails = New TextBox With {
-                .Location = New Point(0, 8),
-                .Size = New Size(720, 195),
-                .Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right,
+                .Dock = DockStyle.Fill,
                 .Multiline = True,
                 .ReadOnly = True,
                 .ScrollBars = ScrollBars.Vertical,
