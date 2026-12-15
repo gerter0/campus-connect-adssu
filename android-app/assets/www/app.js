@@ -89,12 +89,25 @@ function updateBadges() {
 
 function updateHeaderAndFab() {
   const user = getCurrentUser();
+  const title = document.getElementById('appPanelTitle');
   const subtitle = document.getElementById('headerSubtitle');
+  const accountLabel = document.getElementById('currentAccountLabel');
   const newBtn = document.getElementById('fabCreateEvent');
 
   if (user) {
-    const roleLabel = user.role === 'organizer' ? 'Organizer' : `${user.studentId} | Student`;
-    subtitle.textContent = `${user.name} (${roleLabel})`;
+    const isAdmin = user.role === 'organizer';
+    const roleLabel = isAdmin ? 'Admin / Organizer' : `${user.studentId} | Student`;
+    if (title) {
+      title.textContent = isAdmin
+        ? 'Campus Connect - ADSSU (Admin Panel)'
+        : 'Campus Connect - ADSSU (Student Panel)';
+    }
+    subtitle.textContent = isAdmin
+      ? 'Organizer Event, Roster & Activity Management'
+      : 'Student Event & Participation Portal';
+    if (accountLabel) {
+      accountLabel.textContent = `${user.name} (${roleLabel})`;
+    }
   }
 
   if (isOrganizer()) {
@@ -110,13 +123,6 @@ async function loadUsers() {
   if (!state.users.some((u) => u.id === state.currentUserId) && state.users.length) {
     state.currentUserId = state.users[0].id;
   }
-  const select = document.getElementById('accountSwitcher');
-  select.innerHTML = state.users
-    .map(
-      (u) =>
-        `<option value="${escapeHtml(u.id)}" ${u.id === state.currentUserId ? 'selected' : ''}>${escapeHtml(u.name)} (${escapeHtml(u.role)})</option>`
-    )
-    .join('');
 }
 
 async function loadEvents() {
@@ -1120,6 +1126,31 @@ async function enterApp(userId) {
   await refreshAll();
 }
 
+let authPortal = 'student';
+
+function setAuthPortal(portal) {
+  authPortal = portal === 'admin' ? 'admin' : 'student';
+  const studentBtn = document.getElementById('portalStudentBtn');
+  const adminBtn = document.getElementById('portalAdminBtn');
+  const studentTabs = document.getElementById('studentAuthTabs');
+  const idLabel = document.getElementById('loginIdentifierLabel');
+  const idInput = document.getElementById('loginIdentifier');
+
+  studentBtn.classList.toggle('active', authPortal === 'student');
+  adminBtn.classList.toggle('active', authPortal === 'admin');
+  studentTabs.classList.toggle('hidden', authPortal === 'admin');
+  document.getElementById('loginError').classList.add('hidden');
+
+  if (authPortal === 'admin') {
+    setAuthTab('login');
+    idLabel.textContent = 'Organizer ID or ADSSU Email';
+    idInput.placeholder = 'e.g. ORG-SSC-01';
+  } else {
+    idLabel.textContent = 'Student ID or ADSSU Email';
+    idInput.placeholder = 'e.g. 2024-00142 or name@adssu.edu.ph';
+  }
+}
+
 async function performLogin(identifier, password) {
   try {
     document.getElementById('loginError').classList.add('hidden');
@@ -1127,6 +1158,14 @@ async function performLogin(identifier, password) {
       method: 'POST',
       body: JSON.stringify({ identifier, password })
     });
+    if (authPortal === 'admin' && res.user.role !== 'organizer') {
+      showLoginError('Please use the Student Portal to sign in with a student account.');
+      return;
+    }
+    if (authPortal === 'student' && res.user.role === 'organizer') {
+      showLoginError('Please use the Admin / Organizer Panel to sign in with an organizer account.');
+      return;
+    }
     await enterApp(res.user.id);
   } catch (err) {
     showLoginError(err.message);
@@ -1134,6 +1173,8 @@ async function performLogin(identifier, password) {
 }
 
 async function init() {
+  document.getElementById('portalStudentBtn').addEventListener('click', () => setAuthPortal('student'));
+  document.getElementById('portalAdminBtn').addEventListener('click', () => setAuthPortal('admin'));
   document.getElementById('authTabSignIn').addEventListener('click', () => setAuthTab('login'));
   document.getElementById('authTabRegister').addEventListener('click', () => setAuthTab('register'));
 
@@ -1144,9 +1185,6 @@ async function init() {
       document.getElementById('loginPassword').value
     );
   });
-
-  document.getElementById('demoStudentBtn').addEventListener('click', () => performLogin('2024-00142', 'adssu123'));
-  document.getElementById('demoOrganizerBtn').addEventListener('click', () => performLogin('ORG-SSC-01', 'adssu123'));
 
   document.getElementById('registerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1178,13 +1216,6 @@ async function init() {
   document.getElementById('fabCreateEvent').addEventListener('click', () => openEventFormModal(null));
   document.getElementById('modalBackdrop').addEventListener('click', (e) => {
     if (e.target.id === 'modalBackdrop') closeModal();
-  });
-
-  document.getElementById('accountSwitcher').addEventListener('change', async (e) => {
-    state.currentUserId = e.target.value;
-    try { sessionStorage.setItem('adssu_user_id', state.currentUserId); } catch (err) {}
-    await refreshAll();
-    showSnackbar(`Switched account to ${getCurrentUser().name}`);
   });
 
   await loadUsers();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Campus Connect - ADSSU</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div id="loginLanding" class="login-wrap">
@@ -12,7 +12,12 @@
       <h1 style="margin:0 0 4px;font-size:20px">Campus Connect - ADSSU</h1>
       <p class="muted" style="margin:0 0 12px">Student Event &amp; Participation Management System</p>
 
-      <div class="tabs" style="margin-bottom:12px">
+      <div class="tabs" style="margin-bottom:10px">
+        <button id="portalStudentBtn" class="active" type="button">Student Portal</button>
+        <button id="portalAdminBtn" type="button">Admin / Organizer Panel</button>
+      </div>
+
+      <div id="studentAuthTabs" class="tabs" style="margin-bottom:12px">
         <button id="authTabSignIn" class="active" type="button">Sign In</button>
         <button id="authTabRegister" type="button">Create Account</button>
       </div>
@@ -21,22 +26,14 @@
 
       <form id="loginForm">
         <div class="form-group">
-          <label for="loginIdentifier">Student ID or ADSSU Email</label>
-          <input id="loginIdentifier" type="text" value="2024-00142" required />
+          <label id="loginIdentifierLabel" for="loginIdentifier">Student ID or ADSSU Email</label>
+          <input id="loginIdentifier" type="text" placeholder="e.g. 2024-00142 or name@adssu.edu.ph" required />
         </div>
         <div class="form-group">
-          <label for="loginPassword">Password (demo: adssu123)</label>
-          <input id="loginPassword" type="password" value="adssu123" required />
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="Enter your password" required />
         </div>
         <button class="btn-primary" type="submit" style="width:100%">Sign In</button>
-
-        <div style="margin-top:12px;padding-top:10px;border-top:1px solid #e0e0e0">
-          <div class="muted" style="margin-bottom:6px">Quick Demo Login:</div>
-          <div class="row-gap">
-            <button id="demoStudentBtn" type="button" class="btn-sm">Student (Mara Villanueva)</button>
-            <button id="demoOrganizerBtn" type="button" class="btn-sm">Organizer (ADSSU SSC)</button>
-          </div>
-        </div>
       </form>
 
       <form id="registerForm" class="hidden">
@@ -74,12 +71,11 @@
   <div id="appContainer" class="container hidden">
     <header class="topbar">
       <div>
-        <h1>Campus Connect - ADSSU</h1>
+        <h1 id="appPanelTitle">Campus Connect - ADSSU</h1>
         <div id="headerSubtitle" class="muted">Student Event &amp; Participation Management System</div>
       </div>
       <div class="topbar-right">
-        <label for="accountSwitcher">Account:</label>
-        <select id="accountSwitcher"></select>
+        <span id="currentAccountLabel" class="muted"></span>
         <button id="logoutBtn" type="button" class="btn-sm">Logout</button>
       </div>
     </header>
@@ -102,7 +98,6 @@
     <div id="modalSheet" class="modal-box" role="dialog" aria-modal="true"></div>
   </div>
 
-  <script src="local-api-shim.js"></script>
-  <script src="app.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>
