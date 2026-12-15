@@ -410,8 +410,17 @@ function renderOrganizerAttendance(container) {
       </div>
       ${selectedEvent ? `<div class="meta-line">Check-In Code: <strong>${escapeHtml(selectedEvent.checkInCode)}</strong> | Venue: ${escapeHtml(selectedEvent.venue)}</div>` : ''}
       <form id="quickWalkInForm" class="row-gap" style="margin-top:8px">
-        <input id="walkInStudentId" type="text" placeholder="ADSSU Student ID (e.g. 2024-00142)" style="flex:1;width:auto" required />
-        <button class="btn-primary" type="submit">Check In Student</button>
+        <select id="walkInStudentId" style="flex:1;width:auto" ${roster.length ? '' : 'disabled'}>
+          ${roster.length
+            ? roster.map((r) => `<option value="${escapeHtml(r.studentId)}">${escapeHtml(r.studentId)} - ${escapeHtml(r.name)} (${escapeHtml(r.attendanceStatus)})</option>`).join('')
+            : '<option value="">No joined students yet</option>'}
+        </select>
+        <select id="walkInStatusSelect" style="width:auto" ${roster.length ? '' : 'disabled'}>
+          <option value="present">Present</option>
+          <option value="late">Late</option>
+          <option value="absent">Absent</option>
+        </select>
+        <button class="btn-primary" type="submit" ${roster.length ? '' : 'disabled'}>Update Status</button>
       </form>
     </div>
 
@@ -469,18 +478,19 @@ function renderOrganizerAttendance(container) {
   document.getElementById('quickWalkInForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const studentId = document.getElementById('walkInStudentId').value.trim();
+    const status = document.getElementById('walkInStatusSelect').value;
     if (!state.selectedRosterEventId || !studentId) return;
     try {
       await api(`/api/events/${encodeURIComponent(state.selectedRosterEventId)}/attendance`, {
         method: 'POST',
         body: JSON.stringify({
           studentId,
-          status: 'present',
-          method: 'Organizer Scan',
+          status,
+          method: 'Manual Roster',
           recordedBy: state.currentUserId
         })
       });
-      showSnackbar(`Checked in ${studentId} as Present.`);
+      showSnackbar(`Marked ${studentId} as ${status}.`);
       await refreshAll();
     } catch (err) {
       showSnackbar(err.message);
