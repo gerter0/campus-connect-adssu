@@ -390,6 +390,13 @@ Imports System.Web.Script.Serialization
             If String.IsNullOrWhiteSpace(studentId) OrElse String.IsNullOrWhiteSpace(name) OrElse String.IsNullOrWhiteSpace(email) OrElse String.IsNullOrWhiteSpace(password) Then
                 Throw New Exception("Student ID, Name, Email, and Password are required.")
             End If
+            Dim mailTrimmed As String = email.Trim()
+            If Not mailTrimmed.Contains("@") OrElse Not mailTrimmed.Contains(".") Then
+                Throw New Exception("Please enter a valid ADSSU email address.")
+            End If
+            If password.Length < 6 Then
+                Throw New Exception("Password must be at least 6 characters.")
+            End If
             Dim exists = Data.Users.Any(Function(u) String.Equals(u.StudentId, studentId.Trim(), StringComparison.OrdinalIgnoreCase) OrElse
                                                     String.Equals(u.Email, email.Trim(), StringComparison.OrdinalIgnoreCase))
             If exists Then Throw New Exception("An account with that Student ID or Email already exists.")
@@ -577,9 +584,16 @@ Imports System.Web.Script.Serialization
         Public Sub RecordAttendance(eventId As String, userIdOrStudentId As String, status As String, method As String, recordedBy As String, Optional checkInCode As String = Nothing)
             Dim evt = Data.Events.FirstOrDefault(Function(e) e.Id = eventId)
             If evt Is Nothing Then Throw New Exception("Event not found.")
+            If evt.Status = "cancelled" Then Throw New Exception("Cannot record attendance for a cancelled event.")
+
+            Dim cleanStatus As String = If(status, "").Trim().ToLowerInvariant()
+            If cleanStatus <> "present" AndAlso cleanStatus <> "late" AndAlso cleanStatus <> "absent" Then
+                Throw New Exception("Attendance status must be present, late, or absent.")
+            End If
 
             Dim target = Data.Users.FirstOrDefault(Function(u) u.Id = userIdOrStudentId OrElse String.Equals(u.StudentId, userIdOrStudentId.Trim(), StringComparison.OrdinalIgnoreCase))
             If target Is Nothing Then Throw New Exception("Student not found in ADSSU directory.")
+            If target.Role = "organizer" Then Throw New Exception("Organizer accounts cannot be marked in student attendance.")
 
             If method = "QR/Code" AndAlso checkInCode IsNot Nothing Then
                 If Not String.Equals(checkInCode.Trim(), evt.CheckInCode, StringComparison.OrdinalIgnoreCase) Then

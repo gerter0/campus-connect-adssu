@@ -125,6 +125,14 @@ Imports System.Windows.Forms
                 MessageBox.Show("Title and Venue are required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
+            If _dtEnd.Value <= _dtStart.Value Then
+                MessageBox.Show("End time must be after start time.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+            If CInt(_numCapacity.Value) < 1 Then
+                MessageBox.Show("Capacity must be at least 1.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
 
             Dim slots As New List(Of ScheduleSlot)()
             For Each rawLine In _txtSchedule.Lines
