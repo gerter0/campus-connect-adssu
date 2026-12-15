@@ -560,8 +560,33 @@ function renderHistoryTab(container) {
     { id: 'organized', label: 'Organized' }
   ];
 
-  container.innerHTML = `
-    <div class="stats-row">
+  const organizer = isOrganizer();
+  const events = state.events || [];
+  const totalEvents = events.length;
+  const totalRegistrations = events.reduce((sum, e) => sum + (e.registeredCount || 0), 0);
+  const activeEvents = events.filter((e) => e.status === 'upcoming' || e.status === 'ongoing').length;
+  const completedEvents = events.filter((e) => e.status === 'completed').length;
+
+  const statsHtml = organizer
+    ? `
+      <div class="stat-box">
+        <div class="stat-value">${totalEvents}</div>
+        <div class="muted">Events Created</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">${totalRegistrations}</div>
+        <div class="muted">Total Registrations</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">${activeEvents}</div>
+        <div class="muted">Upcoming / Ongoing</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">${completedEvents}</div>
+        <div class="muted">Completed Events</div>
+      </div>
+    `
+    : `
       <div class="stat-box">
         <div class="stat-value">${h.stats.totalJoined}</div>
         <div class="muted">Active Registrations</div>
@@ -578,35 +603,74 @@ function renderHistoryTab(container) {
         <div class="stat-value">${h.stats.pastEventsCount}</div>
         <div class="muted">Past Events</div>
       </div>
+    `;
+
+  const summaryBoxHtml = organizer
+    ? `
+      <div class="box">
+        <h2 class="section-title">Managed Events Summary</h2>
+        ${events.length
+          ? `
+            <table>
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Registrations</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${events.map((evt) => `
+                  <tr>
+                    <td>${escapeHtml(evt.title)}</td>
+                    <td>${escapeHtml(formatDateTime(evt.startTime))}</td>
+                    <td><span class="tag">${escapeHtml(evt.status)}</span></td>
+                    <td>${evt.registeredCount}/${evt.capacity}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `
+          : '<div class="muted">No events created yet.</div>'}
+      </div>
+    `
+    : `
+      <div class="box">
+        <h2 class="section-title">Past Events</h2>
+        ${h.pastParticipations.length
+          ? `
+            <table>
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Date</th>
+                  <th>Venue</th>
+                  <th>Attendance</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${h.pastParticipations.map((p) => `
+                  <tr>
+                    <td>${escapeHtml(p.title)}</td>
+                    <td>${escapeHtml(formatDateTime(p.startTime))}</td>
+                    <td>${escapeHtml(p.venue)}</td>
+                    <td><span class="tag">${escapeHtml(p.attendanceStatus)}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `
+          : '<div class="muted">No past events recorded yet.</div>'}
+      </div>
+    `;
+
+  container.innerHTML = `
+    <div class="stats-row">
+      ${statsHtml}
     </div>
 
-    <div class="box">
-      <h2 class="section-title">Past Events</h2>
-      ${h.pastParticipations.length
-        ? `
-          <table>
-            <thead>
-              <tr>
-                <th>Event</th>
-                <th>Date</th>
-                <th>Venue</th>
-                <th>Attendance</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${h.pastParticipations.map((p) => `
-                <tr>
-                  <td>${escapeHtml(p.title)}</td>
-                  <td>${escapeHtml(formatDateTime(p.startTime))}</td>
-                  <td>${escapeHtml(p.venue)}</td>
-                  <td><span class="tag">${escapeHtml(p.attendanceStatus)}</span></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `
-        : '<div class="muted">No past events recorded yet.</div>'}
-    </div>
+    ${summaryBoxHtml}
 
     <div class="box">
       <div class="row-between" style="margin-bottom:8px">
