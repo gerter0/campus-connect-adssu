@@ -350,28 +350,6 @@ function renderStudentAttendance(container) {
   const registeredEvents = state.events.filter((e) => e.isRegistered);
 
   container.innerHTML = `
-    <div class="box">
-      <h2 class="section-title">Quick Event Check-In</h2>
-      <p class="muted" style="margin:0 0 10px">Enter the organizer's event check-in code (example: <strong>ADSSU-TECH26</strong>) to record attendance.</p>
-      <form id="studentCheckInForm">
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="checkInEventSelect">Registered Event</label>
-            <select id="checkInEventSelect">
-              ${registeredEvents.length
-                ? registeredEvents.map((e) => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.title)} (${escapeHtml(e.status)})</option>`).join('')
-                : '<option value="">No registered events</option>'}
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="checkInCodeInput">Check-In Code</label>
-            <input id="checkInCodeInput" type="text" placeholder="e.g. ADSSU-TECH26" required />
-          </div>
-        </div>
-        <button class="btn-primary" type="submit" ${registeredEvents.length ? '' : 'disabled'}>Record Attendance</button>
-      </form>
-    </div>
-
     <h2 class="section-title">My Registered Events (${registeredEvents.length})</h2>
     ${registeredEvents.length
       ? registeredEvents.map((e) => `
@@ -389,28 +367,6 @@ function renderStudentAttendance(container) {
       `).join('')
       : '<div class="box muted">You have not joined any events yet.</div>'}
   `;
-
-  document.getElementById('studentCheckInForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const eventId = document.getElementById('checkInEventSelect').value;
-    const code = document.getElementById('checkInCodeInput').value.trim();
-    if (!eventId) return;
-    try {
-      await api(`/api/events/${encodeURIComponent(eventId)}/attendance`, {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: state.currentUserId,
-          status: 'present',
-          method: 'QR/Code',
-          checkInCode: code
-        })
-      });
-      showSnackbar('Attendance recorded as Present.');
-      await refreshAll();
-    } catch (err) {
-      showSnackbar(err.message);
-    }
-  });
 
   container.querySelectorAll('[data-cancel-reg]').forEach((btn) => {
     btn.addEventListener('click', async () => {
