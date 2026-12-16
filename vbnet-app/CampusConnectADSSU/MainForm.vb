@@ -218,10 +218,10 @@ Imports System.Windows.Forms
                 .FlowDirection = FlowDirection.TopDown,
                 .Padding = New Padding(8, 8, 0, 0)
             }
-            _btnJoinCancel = New Button With {.Text = "Join Event", .Size = New Size(180, 32)}
-            _btnEditEvent = New Button With {.Text = "Edit Schedule", .Size = New Size(180, 32)}
-            _btnDeleteEvent = New Button With {.Text = "Delete Event", .Size = New Size(180, 32), .ForeColor = Color.Firebrick}
-            _btnOpenRoster = New Button With {.Text = "Take Attendance", .Size = New Size(180, 32)}
+            _btnJoinCancel = New Button With {.Text = "Join Event", .Size = New Size(180, 32), .BackColor = Color.FromArgb(21, 128, 61), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            _btnEditEvent = New Button With {.Text = "Edit Schedule", .Size = New Size(180, 32), .BackColor = Color.FromArgb(30, 58, 138), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            _btnDeleteEvent = New Button With {.Text = "Delete Event", .Size = New Size(180, 32), .BackColor = Color.FromArgb(185, 28, 28), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            _btnOpenRoster = New Button With {.Text = "Take Attendance", .Size = New Size(180, 32), .BackColor = Color.FromArgb(30, 58, 138), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
 
             AddHandler _btnJoinCancel.Click, AddressOf OnJoinOrCancelClick
             AddHandler _btnEditEvent.Click, AddressOf OnEditEventClick
@@ -296,9 +296,11 @@ Imports System.Windows.Forms
             If evt.Status = "cancelled" OrElse evt.Status = "completed" Then
                 _btnJoinCancel.Enabled = False
                 _btnJoinCancel.Text = evt.Status.ToUpperInvariant()
+                _btnJoinCancel.BackColor = Color.Silver
             Else
                 _btnJoinCancel.Enabled = True
                 _btnJoinCancel.Text = If(isReg, "Cancel Participation", "Join Event")
+                _btnJoinCancel.BackColor = If(isReg, Color.FromArgb(185, 28, 28), Color.FromArgb(21, 128, 61))
             End If
 
             Dim sb As New StringBuilder()
@@ -403,9 +405,9 @@ Imports System.Windows.Forms
             Dim lblWalkIn As New Label With {.Text = "Joined Student:", .Location = New Point(14, 58), .AutoSize = True}
             _cmbJoinedStudent = New ComboBox With {.Location = New Point(112, 55), .Size = New Size(280, 26), .DropDownStyle = ComboBoxStyle.DropDownList}
 
-            _btnMarkPresent = New Button With {.Text = "Mark Present", .Location = New Point(402, 54), .Size = New Size(105, 28)}
-            _btnMarkLate = New Button With {.Text = "Mark Late", .Location = New Point(515, 54), .Size = New Size(95, 28)}
-            _btnMarkAbsent = New Button With {.Text = "Mark Absent", .Location = New Point(618, 54), .Size = New Size(100, 28)}
+            _btnMarkPresent = New Button With {.Text = "Mark Present", .Location = New Point(402, 54), .Size = New Size(105, 28), .BackColor = Color.FromArgb(21, 128, 61), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            _btnMarkLate = New Button With {.Text = "Mark Late", .Location = New Point(515, 54), .Size = New Size(95, 28), .BackColor = Color.FromArgb(180, 83, 9), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            _btnMarkAbsent = New Button With {.Text = "Mark Absent", .Location = New Point(618, 54), .Size = New Size(100, 28), .BackColor = Color.FromArgb(185, 28, 28), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler _btnMarkPresent.Click, Sub(s, e) MarkSelectedRosterStatus("present")
             AddHandler _btnMarkLate.Click, Sub(s, e) MarkSelectedRosterStatus("late")
             AddHandler _btnMarkAbsent.Click, Sub(s, e) MarkSelectedRosterStatus("absent")

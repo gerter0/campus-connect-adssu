@@ -213,14 +213,15 @@ function renderEventsTab(container) {
         } else if (evt.status !== 'cancelled' && evt.status !== 'completed') {
           actionButtons += evt.isRegistered
             ? `<button class="btn-sm btn-danger" data-cancel-event="${escapeHtml(evt.id)}">Cancel Seat</button>`
-            : `<button class="btn-sm btn-primary" data-join-event="${escapeHtml(evt.id)}">Join Event</button>`;
+            : `<button class="btn-sm btn-success" data-join-event="${escapeHtml(evt.id)}">Join Event</button>`;
         }
 
+        const evtTagColor = evt.status === 'ongoing' ? 'tag-green' : evt.status === 'cancelled' ? 'tag-red' : evt.status === 'upcoming' ? 'tag-blue' : '';
         return `
           <div class="box">
             <div class="row-between" style="margin-bottom:6px">
               <strong>${escapeHtml(evt.title)}</strong>
-              <span class="tag">${escapeHtml(evt.category)} | ${escapeHtml(evt.status)}</span>
+              <span class="tag ${evtTagColor}">${escapeHtml(evt.category)} | ${escapeHtml(evt.status)}</span>
             </div>
             <div class="meta-line">Date: ${escapeHtml(formatDateTime(evt.startTime))} - ${escapeHtml(formatDateTime(evt.endTime))}</div>
             <div class="meta-line">Venue: ${escapeHtml(evt.venue)} | Organizer: ${escapeHtml(evt.organizerName)}</div>
@@ -453,12 +454,12 @@ function renderOrganizerAttendance(container) {
                 <tr>
                   <td>${escapeHtml(r.name)}<br><span class="muted">${escapeHtml(r.course || '')}</span></td>
                   <td>${escapeHtml(r.studentId)}</td>
-                  <td><span class="tag">${escapeHtml(r.attendanceStatus)}</span></td>
+                  <td><span class="tag ${r.attendanceStatus === 'present' ? 'tag-green' : r.attendanceStatus === 'late' ? 'tag-amber' : r.attendanceStatus === 'absent' ? 'tag-red' : 'tag-blue'}">${escapeHtml(r.attendanceStatus)}</span></td>
                   <td>
                     <div class="row-gap">
-                      <button class="btn-sm ${r.attendanceStatus === 'present' ? 'active' : ''}" data-mark="${escapeHtml(r.userId)}" data-val="present">Present</button>
-                      <button class="btn-sm ${r.attendanceStatus === 'late' ? 'active' : ''}" data-mark="${escapeHtml(r.userId)}" data-val="late">Late</button>
-                      <button class="btn-sm ${r.attendanceStatus === 'absent' ? 'active' : ''}" data-mark="${escapeHtml(r.userId)}" data-val="absent">Absent</button>
+                      <button class="btn-sm ${r.attendanceStatus === 'present' ? 'btn-success' : ''}" data-mark="${escapeHtml(r.userId)}" data-val="present">Present</button>
+                      <button class="btn-sm ${r.attendanceStatus === 'late' ? 'btn-warning' : ''}" data-mark="${escapeHtml(r.userId)}" data-val="late">Late</button>
+                      <button class="btn-sm ${r.attendanceStatus === 'absent' ? 'btn-danger' : ''}" data-mark="${escapeHtml(r.userId)}" data-val="absent">Absent</button>
                     </div>
                   </td>
                 </tr>

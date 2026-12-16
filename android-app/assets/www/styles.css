@@ -112,9 +112,33 @@ button.btn-primary:hover {
 }
 
 button.btn-danger {
-  background: #ffffff;
-  color: #a30000;
-  border-color: #cc6666;
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #f87171;
+}
+
+button.btn-danger:hover {
+  background: #fecaca;
+}
+
+button.btn-success {
+  background: #15803d;
+  color: #ffffff;
+  border-color: #15803d;
+}
+
+button.btn-success:hover {
+  background: #166534;
+}
+
+button.btn-warning {
+  background: #b45309;
+  color: #ffffff;
+  border-color: #b45309;
+}
+
+button.btn-warning:hover {
+  background: #92400e;
 }
 
 button.btn-sm {
@@ -215,6 +239,30 @@ textarea {
   font-weight: bold;
   border-radius: 4px;
   text-transform: uppercase;
+}
+
+.tag-green {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.tag-amber {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.tag-red {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.tag-blue {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
 }
 
 .stats-row {
