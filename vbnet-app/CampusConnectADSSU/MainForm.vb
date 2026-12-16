@@ -94,18 +94,19 @@ Imports System.Windows.Forms
             Dim topPanel As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 56,
-                .BackColor = Color.WhiteSmoke,
+                .BackColor = Color.FromArgb(30, 58, 138),
                 .Padding = New Padding(14, 8, 14, 8)
             }
             Dim lblApp As New Label With {
                 .Text = "Campus Connect - ADSSU (" & panelLabel & ")",
                 .Font = New Font("Segoe UI", 12.5F, FontStyle.Bold),
+                .ForeColor = Color.White,
                 .Location = New Point(14, 6),
                 .AutoSize = True
             }
             _lblHeaderUser = New Label With {
                 .Text = "",
-                .ForeColor = Color.DimGray,
+                .ForeColor = Color.FromArgb(219, 234, 254),
                 .Location = New Point(14, 30),
                 .AutoSize = True
             }
@@ -113,6 +114,9 @@ Imports System.Windows.Forms
                 .Text = "Logout",
                 .Size = New Size(90, 30),
                 .Location = New Point(860, 12),
+                .BackColor = Color.White,
+                .ForeColor = Color.FromArgb(30, 58, 138),
+                .FlatStyle = FlatStyle.Flat,
                 .Anchor = AnchorStyles.Top Or AnchorStyles.Right
             }
             AddHandler btnLogout.Click, Sub(s, e)
@@ -177,7 +181,7 @@ Imports System.Windows.Forms
             _cmbEventStatus.SelectedIndex = 0
             AddHandler _cmbEventStatus.SelectedIndexChanged, Sub(s, e) LoadEventsList()
 
-            _btnNewEvent = New Button With {.Text = "+ New Event", .Location = New Point(635, 5), .Size = New Size(110, 28), .BackColor = Color.FromArgb(34, 34, 34), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            _btnNewEvent = New Button With {.Text = "+ New Event", .Location = New Point(635, 5), .Size = New Size(110, 28), .BackColor = Color.FromArgb(30, 58, 138), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler _btnNewEvent.Click, AddressOf OnNewEventClick
 
             filterBar.Controls.AddRange(New Control() {_txtEventSearch, _cmbEventCat, _cmbEventStatus, _btnNewEvent})

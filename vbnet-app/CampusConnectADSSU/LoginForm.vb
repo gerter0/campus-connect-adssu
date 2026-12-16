@@ -41,12 +41,13 @@ Imports System.Windows.Forms
             Me.StartPosition = FormStartPosition.CenterScreen
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
             Me.MaximizeBox = False
-            Me.BackColor = Color.White
+            Me.BackColor = Color.FromArgb(244, 246, 250)
             Me.Font = New Font("Segoe UI", 9.5F)
 
             Dim lblTitle As New Label With {
                 .Text = "Campus Connect - ADSSU",
                 .Font = New Font("Segoe UI", 15.0F, FontStyle.Bold),
+                .ForeColor = Color.FromArgb(30, 58, 138),
                 .Location = New Point(24, 16),
                 .AutoSize = True
             }
@@ -113,7 +114,7 @@ Imports System.Windows.Forms
                 .Text = "Sign In",
                 .Location = New Point(16, 174),
                 .Size = New Size(370, 34),
-                .BackColor = Color.FromArgb(34, 34, 34),
+                .BackColor = Color.FromArgb(30, 58, 138),
                 .ForeColor = Color.White,
                 .FlatStyle = FlatStyle.Flat
             }
@@ -145,7 +146,7 @@ Imports System.Windows.Forms
                 .Text = "Create Account & Sign In",
                 .Location = New Point(16, y + 20),
                 .Size = New Size(370, 32),
-                .BackColor = Color.FromArgb(34, 34, 34),
+                .BackColor = Color.FromArgb(30, 58, 138),
                 .ForeColor = Color.White,
                 .FlatStyle = FlatStyle.Flat
             }
@@ -166,20 +167,20 @@ Imports System.Windows.Forms
             _lblLoginError.Text = ""
 
             If _portalMode = "admin" Then
-                _btnPortalAdmin.BackColor = Color.FromArgb(34, 34, 34)
+                _btnPortalAdmin.BackColor = Color.FromArgb(30, 58, 138)
                 _btnPortalAdmin.ForeColor = Color.White
-                _btnPortalStudent.BackColor = Color.WhiteSmoke
-                _btnPortalStudent.ForeColor = Color.Black
+                _btnPortalStudent.BackColor = Color.White
+                _btnPortalStudent.ForeColor = Color.FromArgb(24, 34, 48)
                 _lblLoginIdLabel.Text = "Organizer ID or ADSSU Email"
                 If _authTabs.TabPages.Contains(_tabRegister) Then
                     _authTabs.TabPages.Remove(_tabRegister)
                 End If
                 _authTabs.SelectedTab = _tabSignIn
             Else
-                _btnPortalStudent.BackColor = Color.FromArgb(34, 34, 34)
+                _btnPortalStudent.BackColor = Color.FromArgb(30, 58, 138)
                 _btnPortalStudent.ForeColor = Color.White
-                _btnPortalAdmin.BackColor = Color.WhiteSmoke
-                _btnPortalAdmin.ForeColor = Color.Black
+                _btnPortalAdmin.BackColor = Color.White
+                _btnPortalAdmin.ForeColor = Color.FromArgb(24, 34, 48)
                 _lblLoginIdLabel.Text = "Student ID or ADSSU Email"
                 If Not _authTabs.TabPages.Contains(_tabRegister) Then
                     _authTabs.TabPages.Add(_tabRegister)
